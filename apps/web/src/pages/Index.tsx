@@ -1,6 +1,5 @@
 import Hero from "@/components/Hero";
 import HowItWorks from "@/components/HowItWorks";
-import Verify from "@/components/Verify";
 import Quickstart from "@/components/Quickstart";
 import Footer from "@/components/Footer";
 import NavBar from "@/components/NavBar";
@@ -17,7 +16,6 @@ const Index = () => (
     <div className="flex flex-col gap-32 md:gap-40 pb-32">
       <HowItWorks />
       <Quickstart />
-      <Verify />
       <BuiltFor />
       <Compare />
       <Community />

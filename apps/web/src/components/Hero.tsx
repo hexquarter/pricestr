@@ -24,15 +24,13 @@ relay.subscribe([{ "#t": ['pricestr'] }], {
   }
 });`;
 
-const verifySnippet = `import { verifyEvent, getEventHash } from 'nostr-tools';
+const REPO_URL = "https://github.com/hexquarter/pricestr";
 
-// Runs locally, two checks:
-// 1. the payload hash matches the event id
-// 2. the signature matches the signer key
-getEventHash(event) === event.id && verifyEvent(event);
-// => true — signed by PriceStr's published key`;
-
-const chips = ["NIP-11", "kind 30078", "replaceable events", "no API key", "self-hostable"];
+const chips: (string | { label: string; href: string })[] = [
+  { label: "Built for the Nostr ecosystem", href: REPO_URL },
+  "no API key",
+  { label: "open-source", href: REPO_URL },
+];
 
 const sourceColor: Record<string, string> = {
   binance: "#ffdd00",
@@ -126,14 +124,26 @@ const Hero = () => {
           <TrustStrip />
 
           <div className="flex flex-wrap gap-2 pt-1">
-            {chips.map((c) => (
-              <span
-                key={c}
-                className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/70 border border-border/40 rounded-full px-2.5 py-1"
-              >
-                {c}
-              </span>
-            ))}
+            {chips.map((c) =>
+              typeof c === "string" ? (
+                <span
+                  key={c}
+                  className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/70 border border-border/40 rounded-full px-2.5 py-1"
+                >
+                  {c}
+                </span>
+              ) : (
+                <a
+                  key={c.label}
+                  href={c.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/70 border border-border/40 rounded-full px-2.5 py-1 transition-colors hover:text-foreground hover:border-foreground/40"
+                >
+                  {c.label}
+                </a>
+              )
+            )}
           </div>
         </div>
 
@@ -145,7 +155,6 @@ const Hero = () => {
                 {[
                   { value: "chart", label: "Chart" },
                   { value: "subscribe", label: "Subscribe" },
-                  { value: "verify", label: "Verify" },
                   { value: "result", label: "Result" },
                 ].map((t) => (
                   <TabsTrigger
@@ -166,7 +175,8 @@ const Hero = () => {
               </TabsList>
             </div>
 
-            <TabsContent value="chart" className="mt-0 flex flex-col">
+            <div className="h-[440px] md:h-[490px]">
+              <TabsContent value="chart" className="mt-0 h-full flex flex-col data-[state=inactive]:hidden">
               <div className="border border-t-0 border-border/60 bg-card/20 backdrop-blur-sm relative h-[280px] md:h-[330px]">
                 <ChartContainer config={chartConfig} className="h-full w-full">
                   <LineChart
@@ -216,7 +226,7 @@ const Hero = () => {
                 )}
               </div>
 
-              <div className="border border-t-0 border-border/60 grid grid-cols-2 bg-card/40 backdrop-blur-sm">
+              <div className="border border-t-0 border-border/60 grid grid-cols-2 bg-card/40 backdrop-blur-sm flex-1">
                 <div className="flex flex-col p-5 gap-2 border-r border-border/60">
                   <div className="flex justify-between items-center">
                     <span className="uppercase tracking-widest text-muted-foreground text-[10px]">BTC / USD</span>
@@ -261,16 +271,13 @@ const Hero = () => {
               </div>
             </TabsContent>
 
-            <TabsContent value="subscribe" className="mt-0">
-              <CodeBlock title="price.ts" code={subscribeSnippet} lang="ts" />
-            </TabsContent>
+              <TabsContent value="subscribe" className="mt-0 h-full data-[state=inactive]:hidden">
+                <CodeBlock title="price.ts" code={subscribeSnippet} lang="ts" className="h-full" />
+              </TabsContent>
 
-            <TabsContent value="verify" className="mt-0">
-              <CodeBlock title="verify.ts" code={verifySnippet} lang="ts" />
-            </TabsContent>
-
-            <TabsContent value="result" className="mt-0">
-              <CodeBlock
+              <TabsContent value="result" className="mt-0 h-full flex flex-col data-[state=inactive]:hidden">
+                <CodeBlock
+                  className="h-full"
                 title="latest event — streaming"
                 lang="json"
                 code={result?.pretty ?? "// awaiting first signal from the relay…"}
@@ -300,7 +307,8 @@ const Hero = () => {
                   )
                 }
               />
-            </TabsContent>
+              </TabsContent>
+            </div>
           </Tabs>
         </div>
       </div>
